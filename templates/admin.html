@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0a">
+<title>admin · codex-reset</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+<div class="admin-wrap">
+
+  <header class="admin-header">
+    <div class="brand">
+      <div class="brand-mark">↻</div>
+      <span class="brand-name">Codex-Reset</span>
+      <span class="sub">admin</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="theme-toggle" title="切换主题" aria-label="theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <button class="ghost sm" id="logout">退出</button>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="overview">概览</button>
+    <button class="tab" data-tab="inviters">被邀请账号管理</button>
+    <button class="tab" data-tab="cdks">CDK</button>
+    <button class="tab" data-tab="logs">重置日志</button>
+  </nav>
+
+  <!-- ============ Overview ============ -->
+  <section class="tab-panel active" data-panel="overview">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="label">mode</span>
+        <span class="num" id="stat-mode">-</span>
+        <span class="delta">当前运行模式</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">inviters</span>
+        <span class="num" id="stat-inviter">0</span>
+        <span class="delta">可被邀请账号</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">active cdk</span>
+        <span class="num" id="stat-cdk">0</span>
+        <span class="delta">未耗尽兑换码</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">resets ok</span>
+        <span class="num" id="stat-resets">0</span>
+        <span class="delta">成功重置次数</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">queue settings</div>
+      </div>
+      <div class="panel panel-pad">
+        <div class="inline">
+          <div class="field" style="max-width:180px">
+            <label>max queued</label>
+            <input type="number" id="queue-max-pending" value="5" min="1" max="100">
+          </div>
+          <button id="save-queue-config">保存</button>
+        </div>
+        <div class="inline" style="margin-top:12px">
+          <div class="field" style="flex:1;min-width:320px">
+            <label>cdk purchase url</label>
+            <input type="url" id="cdk-purchase-url" placeholder="https://your-payment-url.example.com">
+          </div>
+          <button id="save-cdk-purchase-url">保存地址</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">最近重置</div>
+        <div class="section-actions">
+          <button class="ghost sm" data-goto="logs">查看全部 →</button>
+        </div>
+      </div>
+      <div id="recent-logs"></div>
+    </div>
+  </section>
+
+  <!-- ============ Inviters ============ -->
+  <section class="tab-panel" data-panel="inviters" hidden>
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">inviter accounts</div>
+        <div class="section-actions">
+          <button class="ghost sm danger" id="cleanup-inviter">清理已用完</button>
+          <button class="ghost sm danger" id="delete-all-inviter">删除全部账号</button>
+          <button class="ghost sm" id="refresh-inviter">刷新</button>
+        </div>
+      </div>
+      <div class="panel panel-pad">
+        <div class="dropzone" id="dropzone">
+          <input type="file" multiple accept=".json" id="file-input" hidden>
+          <div class="ico">↑</div>
+          <p>点击或拖拽上传 json 文件</p>
+          <small>access_token + account_id</small>
+        </div>
+        <div id="upload-result"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">accounts list</div>
+      </div>
+      <div class="panel panel-pad" style="padding-bottom:10px">
+        <div class="filters">
+          <input type="search" id="inviter-email" placeholder="搜索邮箱">
+          <input type="search" id="inviter-from-email" placeholder="搜索邀请方邮箱">
+        </div>
+      </div>
+      <div id="inviter-table"></div>
+    </div>
+  </section>
+
+  <!-- ============ CDKs ============ -->
+  <section class="tab-panel" data-panel="cdks" hidden>
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">generate cdk</div>
+      </div>
+      <div class="panel panel-pad">
+        <div class="inline">
+          <div class="field">
+            <label>name</label>
+            <input type="text" id="cdk-name" placeholder="例如：六月活动批次">
+          </div>
+          <div class="field" style="max-width:140px">
+            <label>uses</label>
+            <select id="max-uses">
+              <option value="1">1 次</option>
+              <option value="2">2 次</option>
+              <option value="3">3 次</option>
+            </select>
+          </div>
+          <div class="field" style="max-width:140px">
+            <label>count</label>
+            <input type="number" id="gen-count" value="10" min="1" max="100">
+          </div>
+          <button id="gen-cdk">生成</button>
+        </div>
+        <div id="gen-result"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">cdk list</div>
+        <div class="section-actions">
+          <button class="ghost sm" id="refresh-cdk">刷新</button>
+        </div>
+      </div>
+      <div class="panel panel-pad" style="padding-bottom:10px">
+        <div class="filters">
+          <input type="search" id="cdk-q" placeholder="搜索 code 或名称…" class="mono">
+          <div class="seg" id="cdk-status-seg">
+            <button class="seg-btn active" data-val="">全部</button>
+            <button class="seg-btn" data-val="active">active</button>
+            <button class="seg-btn" data-val="exhausted">exhausted</button>
+          </div>
+        </div>
+      </div>
+      <div id="cdk-table"></div>
+    </div>
+  </section>
+
+  <!-- ============ Logs ============ -->
+  <section class="tab-panel" data-panel="logs" hidden>
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">reset logs</div>
+        <div class="section-actions">
+          <button class="ghost sm" id="refresh-reset">刷新</button>
+        </div>
+      </div>
+      <div class="panel panel-pad" style="padding-bottom:10px">
+        <div class="filters">
+          <input type="search" id="log-invitee" placeholder="搜索邮箱">
+          <input type="search" id="log-inviter" placeholder="搜索邀请方邮箱">
+          <input type="hidden" id="log-cdk">
+          <div class="seg" id="log-status-seg">
+            <button class="seg-btn active" data-val="">全部</button>
+            <button class="seg-btn" data-val="success">success</button>
+            <button class="seg-btn" data-val="failed">failed</button>
+          </div>
+          <button class="ghost sm" id="log-clear-filter" hidden>清除过滤</button>
+        </div>
+      </div>
+      <div id="reset-logs-table"></div>
+    </div>
+  </section>
+
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="{{ url_for('static', filename='js/confirm.js') }}"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

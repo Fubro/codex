@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-self-use="{{ 'true' if self_use_mode else 'false' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>codex-reset</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark brand-mark-svg">
+        <svg fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/>
+        </svg>
+      </span>
+      <span class="brand-name">Codex-Reset</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="theme-toggle" title="切换主题" aria-label="theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="usage-guide" aria-label="使用提示">
+      <div class="guide-card">
+        <div class="guide-kicker">upload guide</div>
+        <h2>上传前看这里</h2>
+        <p>支持 OAuth、粘贴 JSON、批量上传 <code>.json</code>，导入后直接查账号状态。</p>
+        <ul class="guide-list">
+          <li>兼容 <code>cpa</code>、<code>sub2api</code> 常见导出格式。</li>
+          <li>只要记录里能解析出 <code>access_token</code> / <code>token</code> 和 <code>account_id</code> 就能导入。</li>
+          <li>已存在账号会按 <code>account_id</code> 覆盖更新，不会重复堆一份。</li>
+          <li>导入后可查看重置资格、5h 用量、周用量、剩余可重置数量。</li>
+        </ul>
+      </div>
+      <div class="guide-card guide-privacy">
+        <div class="guide-kicker">privacy · 本地存储</div>
+        <p>所有数据仅存于浏览器 localStorage，服务器不保存任何 token。</p>
+        <p>用完后到 <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a> → 设置 → 安全 → 退出所有设备 失效 token。</p>
+        <p>清除本地数据：<code>localStorage.clear()</code></p>
+      </div>
+    </aside>
+
+    <main class="app-main">
+      {% if not self_use_mode %}
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">cdk</div>
+          <div class="section-actions">
+            <button type="button" class="buy-link" id="open-history">使用记录</button>
+            <a class="buy-link" id="buy-cdk-link" href="{{ cdk_purchase_url }}" target="_blank" rel="noopener">
+              购买 cdk ↗
+            </a>
+            <span id="cdk-state"></span>
+          </div>
+        </div>
+        <div class="panel">
+          <div id="history-lookup" class="history-lookup" hidden>
+            <form id="history-form" autocomplete="off">
+              <input id="history-input" class="mono" placeholder="输入 CDK 查询使用记录" style="text-transform:uppercase" required>
+              <button type="submit" class="sm">查询</button>
+              <button type="button" class="ghost sm" id="close-history">关闭</button>
+            </form>
+            <div id="history-result"></div>
+          </div>
+          <div id="cdk-card" class="cdk empty">
+            <form id="cdk-form" autocomplete="off">
+              <input id="cdk-input" placeholder="CDK-XXXXXXXXXXXX" required class="mono" style="text-transform:uppercase">
+              <button id="cdk-submit" type="submit">激活</button>
+            </form>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="section" id="token-section"{{ '' if self_use_mode else ' hidden' }}>
+        <div class="section-head">
+          <div class="section-title">tokens 认证</div>
+          <div class="section-actions">
+            <button class="ghost sm" id="refresh-all">刷新全部</button>
+            <button class="ghost sm oauth-login" id="oauth-login" type="button">OAuth 登录</button>
+            <button class="ghost sm" id="open-paste">粘贴 JSON</button>
+            <button class="sm" id="open-upload">上传</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div id="token-toolbar" class="t-toolbar" hidden>
+            <label class="t-checkall">
+              <input type="checkbox" id="check-all"> 全选
+            </label>
+            <span class="muted mono" id="sel-count">0 选中</span>
+            <span class="t-filter">
+              <label class="t-filter-lbl">资格
+                <select id="f-elig" class="ghost sm" title="按邀请资格筛选">
+                  <option value="all">全部</option>
+                  <option value="yes">有资格</option>
+                  <option value="no">无资格</option>
+                </select>
+              </label>
+            </span>
+            <button class="ghost sm" id="toggle-density" title="切换一行一个 / 一行两个">切换布局</button>
+            <button class="ghost sm" id="bulk-reset" disabled>批量获取重置额度</button>
+            <button class="ghost sm danger" id="bulk-delete" disabled>删除选中</button>
+          </div>
+          <div id="token-list" class="tokens"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="upload-modal" class="modal">
+    <div class="modal-card">
+      <header class="modal-head">
+        <span>上传 token JSON</span>
+        <button class="icon-btn" data-close>✕</button>
+      </header>
+      <div id="dropzone" class="dropzone">
+        <input type="file" id="upload-files" accept="application/json,.json" multiple hidden>
+        <div class="dz-text">拖拽文件到这里<br><span class="muted">或点击选择 .json 文件（可多选）</span><br><span class="muted">支持 cpa / sub2api 常见导出，只要能解析出 token + account_id</span></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="paste-modal" class="modal">
+    <form method="dialog" class="modal-card" id="paste-form">
+      <header class="modal-head">
+        <span>粘贴 token JSON</span>
+        <button type="button" class="icon-btn" data-close>✕</button>
+      </header>
+      <textarea id="paste-input" class="mono" rows="10" placeholder='{"access_token":"...","account_id":"..."}\n或 [{...}, {...}]'></textarea>
+      <footer class="modal-foot">
+        <button type="submit" class="sm" id="paste-confirm">确定导入</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="oauth-manual-modal" class="modal">
+    <form method="dialog" class="modal-card" id="oauth-manual-form">
+      <header class="modal-head">
+        <span>完成 OAuth 登录</span>
+        <button type="button" class="icon-btn" data-close>✕</button>
+      </header>
+      <div class="oauth-manual-body">
+        <p id="oauth-manual-tip">登录后浏览器会跳到 localhost 回调地址，把地址栏里的完整地址粘贴回来。</p>
+        <label for="oauth-manual-redirect">本次回调地址</label>
+        <input type="text" id="oauth-manual-redirect" class="mono" readonly>
+        <label for="oauth-manual-input">粘贴回调地址或授权码</label>
+        <textarea id="oauth-manual-input" class="mono" rows="6" placeholder="http://localhost:12345/auth/callback?code=...&state=..."></textarea>
+      </div>
+      <footer class="modal-foot">
+        <button type="submit" class="sm" id="oauth-manual-confirm">完成登录</button>
+      </footer>
+    </form>
+  </dialog>
+
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="{{ url_for('static', filename='js/confirm.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
